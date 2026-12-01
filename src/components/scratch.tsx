@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 const BRUSH = 46
+const SCRATCHED_KEY = "invite-scratched"
+
+function alreadyScratched() {
+  try {
+    return localStorage.getItem(SCRATCHED_KEY) === "1"
+  } catch {
+    return false
+  }
+}
 
 function paintFoil(ctx: CanvasRenderingContext2D, width: number, height: number) {
   ctx.globalCompositeOperation = "source-over"
@@ -28,21 +37,20 @@ function paintFoil(ctx: CanvasRenderingContext2D, width: number, height: number)
 export function Scratch({
   weekday,
   date,
-  dinner,
   children,
 }: {
   weekday: string
   date: string
-  dinner: string
   children: ReactNode
 }) {
   const card = useRef<HTMLDivElement>(null)
   const foil = useRef<HTMLCanvasElement>(null)
   const dust = useRef<HTMLCanvasElement>(null)
   const touched = useRef(false)
-  const finished = useRef(false)
-  const [open, setOpen] = useState(false)
+  const finished = useRef(alreadyScratched())
+  const [open, setOpen] = useState(finished.current)
   const [rubbing, setRubbing] = useState(false)
+  const kept = useRef(finished.current)
 
   useEffect(() => {
     const node = card.current
@@ -86,6 +94,11 @@ export function Scratch({
     finished.current = true
     setOpen(true)
     setRubbing(false)
+    try {
+      localStorage.setItem(SCRATCHED_KEY, "1")
+    } catch {
+      /* private mode can refuse storage */
+    }
     if (!quiet && navigator.vibrate) navigator.vibrate(12)
   }
 
@@ -131,7 +144,7 @@ export function Scratch({
     <div className={`scratch${open ? " is-open" : ""}`}>
       <div
         ref={card}
-        className={`scratch-card${rubbing ? " is-rubbing" : ""}${open ? " is-open" : ""}`}
+        className={`scratch-card${rubbing ? " is-rubbing" : ""}${open ? " is-open" : ""}${kept.current ? " is-kept" : ""}`}
         role="button"
         tabIndex={0}
         aria-label="Scratch to reveal the wedding date"
@@ -162,8 +175,6 @@ export function Scratch({
         <div className="scratch-under">
           <p className="font-display text-[0.72rem] tracking-[0.28em] uppercase text-ink-soft">{weekday}</p>
           <p className="font-display text-4xl leading-none">{date}</p>
-          <span className="scratch-rule" />
-          <p className="font-display text-sm tracking-[0.14em] uppercase text-ink-soft">{dinner}</p>
         </div>
         <canvas ref={foil} className="scratch-foil" />
         <canvas ref={dust} className="scratch-dust" />

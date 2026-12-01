@@ -520,7 +520,12 @@
 
 .scratch-card.is-open .scratch-foil {
   opacity: 0;
+  filter: blur(6px);
   pointer-events: none;
+}
+
+.scratch-card.is-open:not(.is-kept) .scratch-under {
+  animation: bloom 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both;
 }
 
 .scratch-show {
@@ -589,6 +594,24 @@
 .draw path {
   stroke-dasharray: 72;
   stroke-dashoffset: 72;
+}
+
+.arrive > * {
+  opacity: 0;
+  transform: translateY(18px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arrive > * {
+    animation: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .arrive > *:nth-child(1) { animation-delay: 0.05s; }
+  .arrive > *:nth-child(2) { animation-delay: 0.16s; }
+  .arrive > *:nth-child(3) { animation-delay: 0.28s; }
+  .arrive > *:nth-child(4) { animation-delay: 0.4s; }
+  .arrive > *:nth-child(5) { animation-delay: 0.52s; }
+  .arrive > *:nth-child(6) { animation-delay: 0.64s; }
 }
 
 .js .reveal {
@@ -670,8 +693,10 @@
     scroll-behavior: auto;
   }
 
+  .arrive > *,
   .js .reveal,
   .js .reveal-in,
+  .scratch-card.is-open:not(.is-kept) .scratch-under,
   .flap,
   .bloom,
   .draw path,

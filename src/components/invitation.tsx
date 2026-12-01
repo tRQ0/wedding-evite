@@ -39,7 +39,7 @@ export function Invitation({ wedding }: { wedding: Wedding }) {
   const { groom, bride, when } = wedding
 
   return (
-    <header id="invitation" className="text-center text-ink">
+    <header id="invitation" className="arrive text-center text-ink">
       <p lang="hi" className="font-deva text-2xl">{wedding.blessing.line}</p>
       <p className="mt-1 font-display text-base italic text-ink-soft">{wedding.blessing.meaning}</p>
       <FloralRule className="mx-auto mt-5" />
@@ -51,7 +51,7 @@ export function Invitation({ wedding }: { wedding: Wedding }) {
         <span className="my-1 font-display text-2xl italic text-ink-soft">&</span>
         <span className="font-script text-6xl leading-none">{bride.first}</span>
       </h1>
-      <Scratch weekday={when.weekday} date={when.dateLine} dinner={when.dinner}>
+      <Scratch weekday={when.weekday} date={when.dateLine}>
         <h2 className="mt-10 font-display text-[0.72rem] tracking-[0.2em] uppercase text-ink-soft">Until dinner</h2>
         <Countdown target={when.countdownTo} />
       </Scratch>
