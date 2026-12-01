@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { Wedding } from "@/content/wedding"
 import { couple } from "@/content/wedding"
-import { calendarHref, mapHref, telHref } from "@/lib/invite"
+import { calendarHref, mapHref } from "@/lib/invite"
 import { Button } from "@/components/ui/button"
 import { Reveal } from "@/components/reveal"
 
@@ -44,21 +44,6 @@ export function Banquet({ wedding }: { wedding: Wedding }) {
               </a>
             </Button>
           </div>
-          <ul className="mt-4 flex flex-wrap justify-center gap-x-4">
-            {banquet.phones.map((phone) => (
-              <li key={phone}>
-                <a href={telHref(phone)} className="inline-flex min-h-11 items-center font-display text-lg">
-                  {phone}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <a
-            href={`mailto:${banquet.email}`}
-            className="inline-flex min-h-11 items-center font-display text-base text-ink-soft underline decoration-dotted underline-offset-4"
-          >
-            {banquet.email}
-          </a>
         </article>
 
         <div className="mt-8">

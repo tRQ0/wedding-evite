@@ -26,8 +26,6 @@ export type Wedding = {
     name: string
     lines: readonly string[]
     landmark: string
-    phones: readonly string[]
-    email: string
     mapQuery: string
   }
   when: {
@@ -80,8 +78,6 @@ export const wedding: Wedding = {
     name: "Dreamland Banquet",
     lines: ["Sector-121, Gadhi Chukhandi Noida"],
     landmark: "Near Tikona Park Parthla Bridge",
-    phones: ["7303100780", "7303100782"],
-    email: "sagunbanquet2707@gmail.com",
     mapQuery: "Dreamland Banquet Sector-121 Gadhi Chukhandi Noida",
   },
   when: {

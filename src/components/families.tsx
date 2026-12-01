@@ -22,7 +22,7 @@ export function Families({ wedding }: { wedding: Wedding }) {
                 Grandparents: {groom.grandparents}
               </p>
               <div className="mt-4 border-t border-ink/15 pt-3">
-                <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">Brothers</h4>
+                <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">Father’s brothers</h4>
                 <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-display text-base leading-snug">
                   {groom.brothers.map((name) => (
                     <li key={name}>{name}</li>
