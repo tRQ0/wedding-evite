@@ -6,22 +6,19 @@ import { Footer } from "@/components/footer"
 import { Invitation } from "@/components/invitation"
 import { Petals } from "@/components/petals"
 import { Rsvp } from "@/components/rsvp"
-import { Scratch } from "@/components/scratch"
 import { Seal } from "@/components/seal"
 import { SiteNav } from "@/components/site-nav"
 
-type Stage = "seal" | "date" | "card"
+type Stage = "seal" | "card"
 
 const STAGE_KEY = "invite-stage"
 
 function readStage(): Stage {
-  const saved = sessionStorage.getItem(STAGE_KEY)
-  return saved === "date" || saved === "card" ? saved : "seal"
+  return sessionStorage.getItem(STAGE_KEY) === "card" ? "card" : "seal"
 }
 
 export default function App() {
   const [stage, setStage] = useState<Stage>("seal")
-  const [day, ...dateRest] = wedding.when.dateLine.split(" ")
 
   useEffect(() => {
     setStage(readStage())
@@ -53,27 +50,18 @@ export default function App() {
   return (
     <>
       {stage === "card" ? <Petals /> : null}
-      {stage === "seal" ? <Seal onOpen={() => go("date")} /> : null}
-      {stage === "date" ? (
-        <Scratch
-          day={day}
-          rest={dateRest.join(" ")}
-          dinner={wedding.when.dinner}
-          onDone={() => go("card")}
-        />
+      {stage === "seal" ? <Seal onOpen={() => go("card")} /> : null}
+      {stage === "card" ? (
+        <main className="relative z-10 mx-auto w-full max-w-[28rem] overflow-x-clip px-4 pt-10 pb-28">
+          <Invitation wedding={wedding} />
+          <div className="mt-14 grid gap-14">
+            <Banquet wedding={wedding} />
+            <Families wedding={wedding} />
+            <Rsvp wedding={wedding} />
+          </div>
+          <Footer wedding={wedding} />
+        </main>
       ) : null}
-      <main
-        className="relative z-10 mx-auto w-full max-w-[28rem] overflow-x-clip px-4 pt-10 pb-28"
-        hidden={stage !== "card"}
-      >
-        <Invitation wedding={wedding} />
-        <div className="mt-14 grid gap-14">
-          <Banquet wedding={wedding} />
-          <Families wedding={wedding} />
-          <Rsvp wedding={wedding} />
-        </div>
-        <Footer wedding={wedding} />
-      </main>
       {stage === "card" ? <SiteNav /> : null}
     </>
   )

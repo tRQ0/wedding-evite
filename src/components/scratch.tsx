@@ -1,96 +1,177 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 
-const COLS = 10
-const ROWS = 6
-const CELLS = COLS * ROWS
+const BRUSH = 46
+
+function paintFoil(ctx: CanvasRenderingContext2D, width: number, height: number) {
+  ctx.globalCompositeOperation = "source-over"
+  ctx.clearRect(0, 0, width, height)
+  const wash = ctx.createLinearGradient(0, 0, width, height)
+  wash.addColorStop(0, "#f3d5de")
+  wash.addColorStop(0.5, "#e7b7c4")
+  wash.addColorStop(1, "#d39aab")
+  ctx.fillStyle = wash
+  ctx.fillRect(0, 0, width, height)
+  ctx.strokeStyle = "rgba(110,42,52,0.18)"
+  ctx.lineWidth = 1
+  for (let y = 14; y < height; y += 16) {
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(width, y)
+    ctx.stroke()
+  }
+  ctx.fillStyle = "#6e2a34"
+  ctx.font = "600 13px 'Cormorant Garamond', Palatino, serif"
+  ctx.textAlign = "center"
+  ctx.fillText("SCRATCH TO REVEAL", width / 2, height - 22)
+}
 
 export function Scratch({
-  day,
-  rest,
+  weekday,
+  date,
   dinner,
-  onDone,
+  children,
 }: {
-  day: string
-  rest: string
+  weekday: string
+  date: string
   dinner: string
-  onDone: () => void
+  children: ReactNode
 }) {
-  const board = useRef<HTMLDivElement>(null)
+  const card = useRef<HTMLDivElement>(null)
+  const foil = useRef<HTMLCanvasElement>(null)
+  const dust = useRef<HTMLCanvasElement>(null)
+  const touched = useRef(false)
   const finished = useRef(false)
-  const [open, setOpen] = useState<boolean[]>(() => Array.from({ length: CELLS }, () => false))
+  const [open, setOpen] = useState(false)
+  const [rubbing, setRubbing] = useState(false)
 
-  const reveal = (clientX: number, clientY: number) => {
-    const node = board.current
-    if (!node || finished.current) return
-    const rect = node.getBoundingClientRect()
-    const col = Math.floor(((clientX - rect.left) / rect.width) * COLS)
-    const row = Math.floor(((clientY - rect.top) / rect.height) * ROWS)
-    if (col < 0 || row < 0 || col >= COLS || row >= ROWS) return
-    setOpen((current) => {
-      if (finished.current) return current
-      const next = current.slice()
-      for (let y = row - 1; y <= row + 1; y += 1) {
-        for (let x = col - 1; x <= col + 1; x += 1) {
-          if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue
-          next[y * COLS + x] = true
-        }
+  useEffect(() => {
+    const node = card.current
+    const canvas = foil.current
+    if (!node || !canvas) return
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })
+    if (!ctx) return
+    let width = 0
+    let height = 0
+
+    const size = () => {
+      if (touched.current || finished.current) return
+      const rect = node.getBoundingClientRect()
+      if (rect.width < 2 || (width > 0 && Math.abs(rect.width - width) < 1)) return
+      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      width = rect.width
+      height = rect.height
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(height * dpr)
+      const dustCanvas = dust.current
+      if (dustCanvas) {
+        dustCanvas.width = canvas.width
+        dustCanvas.height = canvas.height
       }
-      const cleared = next.filter(Boolean).length
-      if (cleared / CELLS > 0.45) {
-        finished.current = true
-        window.setTimeout(onDone, 180)
-      }
-      return next
-    })
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      paintFoil(ctx, width, height)
+    }
+
+    size()
+    const later = window.setTimeout(size, 400)
+    const onResize = () => size()
+    window.addEventListener("resize", onResize)
+    return () => {
+      window.clearTimeout(later)
+      window.removeEventListener("resize", onResize)
+    }
+  }, [])
+
+  const reveal = (quiet: boolean) => {
+    if (finished.current) return
+    finished.current = true
+    setOpen(true)
+    setRubbing(false)
+    if (!quiet && navigator.vibrate) navigator.vibrate(12)
+  }
+
+  const rub = (fromX: number, fromY: number, toX: number, toY: number) => {
+    const canvas = foil.current
+    const ctx = canvas?.getContext("2d")
+    if (!ctx || finished.current) return
+    ctx.globalCompositeOperation = "destination-out"
+    ctx.lineCap = "round"
+    ctx.lineJoin = "round"
+    ctx.strokeStyle = "rgba(0,0,0,1)"
+    ctx.lineWidth = BRUSH
+    ctx.beginPath()
+    ctx.moveTo(fromX, fromY)
+    ctx.lineTo(toX, toY)
+    ctx.stroke()
+  }
+
+  const point = (event: React.PointerEvent) => {
+    const rect = card.current?.getBoundingClientRect()
+    if (!rect) return null
+    return [event.clientX - rect.left, event.clientY - rect.top] as const
+  }
+
+  const last = useRef<[number, number] | null>(null)
+  const moves = useRef(0)
+
+  const cleared = () => {
+    const canvas = foil.current
+    const ctx = canvas?.getContext("2d")
+    if (!canvas || !ctx) return 0
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data
+    let gone = 0
+    let total = 0
+    for (let i = 3; i < data.length; i += 124) {
+      total += 1
+      if (data[i] < 40) gone += 1
+    }
+    return total ? gone / total : 0
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-table px-6 text-ink">
-      <p className="font-display text-[0.72rem] tracking-[0.22em] uppercase text-ink-soft">The date</p>
-      <div className="relative mt-6 h-52 w-full max-w-sm border border-ink bg-paper">
-        <div className="flex h-full flex-col items-center justify-center px-4 text-center">
-          <p className="font-display text-6xl leading-none font-semibold">{day}</p>
-          <p className="mt-2 font-display text-lg tracking-[0.14em] uppercase">{rest}</p>
-          <p className="mt-2 font-display text-lg italic text-ink-soft">{dinner}</p>
+    <div className={`scratch${open ? " is-open" : ""}`}>
+      <div
+        ref={card}
+        className={`scratch-card${rubbing ? " is-rubbing" : ""}${open ? " is-open" : ""}`}
+        role="button"
+        tabIndex={0}
+        aria-label="Scratch to reveal the wedding date"
+        onPointerDown={(event) => {
+          if (finished.current) return
+          touched.current = true
+          const at = point(event)
+          if (!at) return
+          last.current = [at[0], at[1]]
+          setRubbing(true)
+          rub(at[0], at[1], at[0], at[1])
+          event.currentTarget.setPointerCapture(event.pointerId)
+        }}
+        onPointerMove={(event) => {
+          const at = point(event)
+          if (!at || !last.current || finished.current) return
+          if (event.pointerType === "mouse" && event.buttons === 0) return
+          rub(last.current[0], last.current[1], at[0], at[1])
+          last.current = [at[0], at[1]]
+          moves.current += 1
+          if (moves.current % 6 === 0 && cleared() >= 0.36) reveal(false)
+        }}
+        onPointerUp={() => {
+          setRubbing(false)
+          if (!finished.current && cleared() >= 0.24) reveal(false)
+        }}
+      >
+        <div className="scratch-under">
+          <p className="font-display text-[0.72rem] tracking-[0.28em] uppercase text-ink-soft">{weekday}</p>
+          <p className="font-display text-4xl leading-none">{date}</p>
+          <span className="scratch-rule" />
+          <p className="font-display text-sm tracking-[0.14em] uppercase text-ink-soft">{dinner}</p>
         </div>
-        <div
-          ref={board}
-          className="absolute inset-0 grid touch-none"
-          style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}
-          aria-label="Scratch to reveal the wedding date"
-          onPointerDown={(event) => {
-            event.currentTarget.setPointerCapture(event.pointerId)
-            reveal(event.clientX, event.clientY)
-          }}
-          onPointerMove={(event) => {
-            if (event.buttons === 0 && event.pointerType === "mouse") return
-            reveal(event.clientX, event.clientY)
-          }}
-        >
-          {open.map((cleared, index) => (
-            <span
-              key={index}
-              className={cleared ? "bg-transparent" : "bg-blush"}
-              style={
-                cleared
-                  ? undefined
-                  : {
-                      backgroundImage:
-                        "repeating-linear-gradient(180deg, transparent, transparent 12px, rgba(110,42,52,0.18) 12px, rgba(110,42,52,0.18) 13px)",
-                    }
-              }
-            />
-          ))}
-          {open.filter(Boolean).length === 0 ? (
-            <span className="pointer-events-none absolute inset-x-0 top-3 text-center font-display text-sm tracking-[0.16em] uppercase">
-              Scratch to reveal
-            </span>
-          ) : null}
-        </div>
+        <canvas ref={foil} className="scratch-foil" />
+        <canvas ref={dust} className="scratch-dust" />
       </div>
-      <button type="button" onClick={onDone} className="mt-8 font-display text-base underline decoration-ink/30 underline-offset-4">
-        Show me the date
+      <button type="button" className="scratch-show" hidden={open} onClick={() => reveal(true)}>
+        Can't scratch? Show me the date
       </button>
+      <div className="scratch-after">{children}</div>
     </div>
   )
 }

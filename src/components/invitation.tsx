@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import type { Wedding } from "@/content/wedding"
 import { FloralRule } from "@/components/ornaments"
+import { Scratch } from "@/components/scratch"
 
 function Countdown({ target }: { target: string }) {
   const [now, setNow] = useState(() => Date.now())
@@ -36,7 +37,6 @@ function Countdown({ target }: { target: string }) {
 
 export function Invitation({ wedding }: { wedding: Wedding }) {
   const { groom, bride, when } = wedding
-  const [day, ...dateRest] = when.dateLine.split(" ")
 
   return (
     <header id="invitation" className="text-center text-ink">
@@ -51,12 +51,10 @@ export function Invitation({ wedding }: { wedding: Wedding }) {
         <span className="my-1 font-display text-2xl italic text-ink-soft">&</span>
         <span className="font-script text-6xl leading-none">{bride.first}</span>
       </h1>
-      <p className="mt-6 font-display text-xl italic">
-        {when.weekday}, {day} {dateRest.join(" ")}
-      </p>
-      <p className="font-display text-lg italic text-ink-soft">{when.dinner}</p>
-      <h2 className="mt-10 font-display text-[0.72rem] tracking-[0.2em] uppercase text-ink-soft">Until dinner</h2>
-      <Countdown target={when.countdownTo} />
+      <Scratch weekday={when.weekday} date={when.dateLine} dinner={when.dinner}>
+        <h2 className="mt-10 font-display text-[0.72rem] tracking-[0.2em] uppercase text-ink-soft">Until dinner</h2>
+        <Countdown target={when.countdownTo} />
+      </Scratch>
     </header>
   )
 }
