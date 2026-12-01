@@ -6,11 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Corner } from "@/components/ornaments"
 import { Reveal } from "@/components/reveal"
 
 export function Rsvp({ wedding }: { wedding: Wedding }) {
   const [name, setName] = useState("")
+  const [attending, setAttending] = useState<"yes" | "no">("yes")
   const [guests, setGuests] = useState("1")
   const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
@@ -29,7 +29,7 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
       })
       return
     }
-    const next = composeRsvp({ name, guests, phone, note, couple })
+    const next = composeRsvp({ name, guests, phone, note, couple, attending })
     const href = whatsappHref(target, next)
     const opened = window.open(href, "_blank")
     if (opened) opened.opener = null
@@ -51,20 +51,15 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
 
   return (
     <Reveal>
-      <article id="rsvp" className="paper relative mx-auto w-full max-w-3xl text-ink">
-        <Corner className="absolute top-3 left-3 h-10 w-10" />
-        <Corner className="absolute top-3 right-3 h-10 w-10 -scale-x-100" />
-        <Corner className="absolute bottom-3 left-3 h-10 w-10 -scale-y-100" />
-        <Corner className="absolute right-3 bottom-3 h-10 w-10 -scale-x-100 -scale-y-100" />
-
-        <div className="px-5 py-10 sm:px-12 sm:py-14">
-          <p className="font-display text-xs tracking-[0.28em] uppercase">To the family</p>
-          <h2 className="mt-2 font-display text-[2.6rem] leading-[0.95] italic sm:text-6xl">Tell them you are coming</h2>
-          <p className="mt-4 max-w-xl font-display text-lg leading-relaxed">
-            The note opens in WhatsApp to the Sharma house. Nothing is stored on this page.
+      <article id="rsvp" className="paper text-ink">
+        <div className="px-6 py-10 text-center sm:px-8">
+          <p className="font-display text-[0.72rem] tracking-[0.2em] uppercase text-ink-soft">Kindly reply</p>
+          <h2 className="mt-2 font-display text-4xl leading-none italic">A note for the family</h2>
+          <p className="mt-2 font-display text-base italic leading-snug text-ink-soft">
+            The note opens WhatsApp and nothing is stored.
           </p>
 
-          <form className="mt-8 grid gap-5" onSubmit={onSubmit} noValidate>
+          <form className="mt-8 grid gap-5 text-left" onSubmit={onSubmit} noValidate>
             <div className="grid gap-2">
               <Label htmlFor="guest-name">Your name</Label>
               <Input
@@ -80,22 +75,49 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
                 required
               />
             </div>
+            <fieldset className="grid grid-cols-2 gap-2">
+              <legend className="sr-only">Will you come</legend>
+              {(
+                [
+                  ["yes", "Joyfully accept"],
+                  ["no", "Regretfully decline"],
+                ] as const
+              ).map(([value, label]) => (
+                <label key={value} className="flex min-h-12 items-center gap-2 border border-ink/20 bg-flap px-3">
+                  <input
+                    type="radio"
+                    name="attending"
+                    value={value}
+                    checked={attending === value}
+                    onChange={() => setAttending(value)}
+                    className="accent-ink"
+                  />
+                  <span className="font-display text-base leading-tight">{label}</span>
+                </label>
+              ))}
+            </fieldset>
             <div className="grid gap-5 sm:grid-cols-2">
+              {attending === "yes" ? (
+                <div className="grid gap-2">
+                  <Label htmlFor="guests">Guests</Label>
+                  <select
+                    id="guests"
+                    name="guests"
+                    value={guests}
+                    onChange={(event) => setGuests(event.target.value)}
+                    className="h-12 border border-ink/25 bg-white/60 px-3 font-display text-lg"
+                  >
+                    <option value="1">Just me</option>
+                    {["2", "3", "4", "5", "6"].map((count) => (
+                      <option key={count} value={count}>
+                        {count} guests
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
               <div className="grid gap-2">
-                <Label htmlFor="guests">Guests, including you</Label>
-                <Input
-                  id="guests"
-                  name="guests"
-                  type="number"
-                  min={1}
-                  max={12}
-                  inputMode="numeric"
-                  value={guests}
-                  onChange={(event) => setGuests(event.target.value)}
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="guest-phone">Your phone, if you want a reply</Label>
+                <Label htmlFor="guest-phone">Phone, if you want a reply</Label>
                 <Input
                   id="guest-phone"
                   name="tel"
@@ -142,7 +164,7 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
               </p>
             ) : null}
             <div>
-              <Button type="submit" size="lg" className="w-full sm:w-auto">
+              <Button type="submit" size="lg" className="w-full">
                 Send on WhatsApp
               </Button>
             </div>

@@ -165,9 +165,24 @@ export function Procession({ className }: { className?: string }) {
   )
 }
 
+export function FloralRule({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 180 24" className={cn("h-6 w-44 text-ink", className)} aria-hidden>
+      <path d="M0 12H70" fill="none" stroke="currentColor" strokeDasharray="2 2" strokeWidth="0.75" />
+      <path d="M110 12H180" fill="none" stroke="currentColor" strokeDasharray="2 2" strokeWidth="0.75" />
+      <ellipse cx="84" cy="9" rx="3.5" ry="5.5" fill="#d7e4cc" stroke="currentColor" strokeWidth="0.6" transform="rotate(-35 84 9)" />
+      <ellipse cx="96" cy="9" rx="3.5" ry="5.5" fill="#d7e4cc" stroke="currentColor" strokeWidth="0.6" transform="rotate(35 96 9)" />
+      <circle cx="90" cy="12" r="5" fill="#e7b7c4" stroke="currentColor" strokeWidth="0.75" />
+      <circle cx="90" cy="12" r="2.2" fill="#f0e2b8" />
+      <ellipse cx="80" cy="14" rx="2" ry="3.5" fill="#d5e3f0" stroke="currentColor" strokeWidth="0.6" transform="rotate(-65 80 14)" />
+      <ellipse cx="100" cy="14" rx="2" ry="3.5" fill="#d5e3f0" stroke="currentColor" strokeWidth="0.6" transform="rotate(65 100 14)" />
+    </svg>
+  )
+}
+
 export function Baraat({ className }: { className?: string }) {
   return (
-    <div className={cn("overflow-hidden text-ink", className)}>
+    <div className={cn("h-16 w-full max-w-full overflow-hidden text-ink", className)}>
       <p className="sr-only">A wedding procession</p>
       <div className="baraat-track flex w-[200%]" aria-hidden>
         <Procession className="h-16 w-1/2" />

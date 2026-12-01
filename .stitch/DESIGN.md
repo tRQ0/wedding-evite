@@ -40,4 +40,4 @@ The top flap settles. Florals ease in. A procession frieze walks. Petals drift o
 
 ## What the card actually says
 
-The cream floral card is the visual system only. This wedding is Tushar and Satakshi, hosted by Pradeep Sharma and Beena Sharma. Dinner is from 8pm on Sunday, 14 February 2027, at Sagun Banquet, Sector 121, Garhi Chaukhandi, Noida. All of that copy lives in `src/content/wedding.ts`.
+The cream floral card is the visual system only. This wedding is Tushar and Satakshi, hosted by Pradeep Sharma and Beena Sharma. Dinner is from 8pm on Sunday, 14 February 2027, at Dreamland Banquet, Sector-121, Gadhi Chukhandi Noida, near Tikona Park Parthla Bridge. All of that copy lives in `src/content/wedding.ts`.

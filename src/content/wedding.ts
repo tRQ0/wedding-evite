@@ -77,12 +77,12 @@ export const wedding: Wedding = {
     mapQuery: "House No. 2471/190 Totaram Bazar Tri Nagar Delhi 110035",
   },
   banquet: {
-    name: "Sagun Banquet",
-    lines: ["Sector 121, Garhi Chaukhandi", "Noida"],
-    landmark: "Near Tikona Park, Parthala Bridge",
+    name: "Dreamland Banquet",
+    lines: ["Sector-121, Gadhi Chukhandi Noida"],
+    landmark: "Near Tikona Park Parthla Bridge",
     phones: ["7303100780", "7303100782"],
     email: "sagunbanquet2707@gmail.com",
-    mapQuery: "Sagun Banquet Sector 121 Garhi Chaukhandi Noida",
+    mapQuery: "Dreamland Banquet Sector-121 Gadhi Chukhandi Noida",
   },
   when: {
     weekday: "Sunday",

@@ -3,18 +3,15 @@ import { couple } from "@/content/wedding"
 
 export function Footer({ wedding }: { wedding: Wedding }) {
   return (
-    <footer className="mx-auto max-w-3xl px-6 py-16 text-center text-ink">
-      <p lang="hi" className="font-deva text-3xl">
+    <footer className="px-6 py-12 text-center text-ink">
+      <div className="mx-auto mb-5 h-px w-16 bg-ink/30" />
+      <p lang="hi" className="font-deva text-2xl">
         {wedding.blessing.line}
       </p>
-      <p className="mt-2 font-display text-lg italic">{wedding.blessing.meaning}</p>
-      <p className="mt-8 font-script text-4xl">{couple}</p>
-      <p className="mt-2 font-display text-lg italic">
+      <p className="mt-1 font-display text-base italic text-ink-soft">{wedding.blessing.meaning}</p>
+      <p className="mt-6 font-script text-3xl">{couple}</p>
+      <p className="mt-2 font-display text-base italic">
         {wedding.when.weekday}, {wedding.when.dateLine}
-      </p>
-      <p className="mt-2 font-display text-lg italic">{wedding.when.dinner}</p>
-      <p className="mt-3 font-display text-lg italic">
-        {wedding.banquet.name}, {wedding.banquet.lines.join(", ")}
       </p>
     </footer>
   )

@@ -2,7 +2,7 @@
 
 A static wedding invitation for the browser: cream paper, maroon ink, watercolor flowers, and the words for this wedding.
 
-Tushar, son of Pradeep Sharma and Beena Sharma, and Satakshi, daughter of Mr. Brajendra and Mrs. Mamta. Sunday, 14 February 2027. Dinner from 8pm at Sagun Banquet, Sector 121, Garhi Chaukhandi, Noida, near Tikona Park and Parthala Bridge.
+Tushar, son of Pradeep Sharma and Beena Sharma, and Satakshi, daughter of Mr. Brajendra and Mrs. Mamta. Sunday, 14 February 2027. Dinner from 8pm at Dreamland Banquet, Sector-121, Gadhi Chukhandi Noida, near Tikona Park Parthla Bridge.
 
 Every name, time, phone, and address is in `src/content/wedding.ts`. Change that file and the page follows.
 

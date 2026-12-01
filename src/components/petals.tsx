@@ -9,9 +9,32 @@ const PETALS = [
   { left: "92%", delay: "6s", duration: "18s", size: 8, sway: "-18px", color: "#e7b7c4" },
 ] as const
 
+const RESTING = [
+  { top: "18%", left: "3%", rotate: "-24deg", color: "#e7b7c4", size: 16 },
+  { top: "72%", left: "5%", rotate: "18deg", color: "#f0e2b8", size: 12 },
+  { top: "28%", right: "4%", rotate: "16deg", color: "#d7e4cc", size: 14 },
+  { top: "78%", right: "6%", rotate: "-12deg", color: "#d5e3f0", size: 11 },
+] as const
+
 export function Petals() {
   return (
-    <div className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden sm:block" aria-hidden>
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
+      {RESTING.map((petal) => (
+        <span
+          key={`${petal.top}-${petal.size}`}
+          className="petal absolute hidden sm:block"
+          style={{
+            top: petal.top,
+            left: "left" in petal ? petal.left : undefined,
+            right: "right" in petal ? petal.right : undefined,
+            width: petal.size,
+            height: petal.size * 1.45,
+            background: petal.color,
+            animation: "none",
+            transform: `rotate(${petal.rotate})`,
+          }}
+        />
+      ))}
       {PETALS.map((petal) => (
         <span
           key={`${petal.left}-${petal.delay}`}

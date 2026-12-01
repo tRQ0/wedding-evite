@@ -1,7 +1,6 @@
 import type { Wedding } from "@/content/wedding"
 import { mapHref, telHref, whatsappHref } from "@/lib/invite"
 import { Button } from "@/components/ui/button"
-import { Corner } from "@/components/ornaments"
 import { Reveal } from "@/components/reveal"
 
 export function Families({ wedding }: { wedding: Wedding }) {
@@ -10,74 +9,72 @@ export function Families({ wedding }: { wedding: Wedding }) {
 
   return (
     <Reveal>
-      <article id="families" className="paper relative mx-auto w-full max-w-3xl text-ink">
-        <Corner className="absolute top-3 left-3 h-10 w-10" />
-        <Corner className="absolute top-3 right-3 h-10 w-10 -scale-x-100" />
-        <Corner className="absolute bottom-3 left-3 h-10 w-10 -scale-y-100" />
-        <Corner className="absolute right-3 bottom-3 h-10 w-10 -scale-x-100 -scale-y-100" />
-
-        <div className="px-5 py-10 sm:px-12 sm:py-14">
-          <p className="font-display text-xs tracking-[0.28em] uppercase">Two houses</p>
-          <h2 className="mt-2 font-display text-[2.6rem] leading-none italic sm:text-6xl">The families</h2>
-        </div>
-
-        <div className="grid gap-10 border-t border-ink/10 px-5 py-8 sm:px-12 sm:py-10 md:grid-cols-2">
-          <section>
-            <h3 className="font-script text-4xl">
-              {groom.first}
-            </h3>
-            <p className="mt-3 font-display text-lg leading-relaxed">Son of {groom.parents}</p>
-            <p className="mt-2 font-display text-lg leading-relaxed">Grandson of {groom.grandparents}</p>
-            <p className="mt-4 font-display text-lg italic leading-snug">
-              {home.lines.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-            </p>
-            <ul className="mt-3">
-              {home.phones.map((phone) => (
-                <li key={phone} className="flex items-center justify-between gap-3">
-                  <a href={telHref(phone)} className="flex min-h-12 items-center font-display text-xl">
-                    {phone}
+      <article id="families" className="paper text-ink">
+        <div className="px-6 py-10 text-center sm:px-8">
+          <p className="font-display text-[0.72rem] tracking-[0.2em] uppercase text-ink-soft">With their blessings</p>
+          <div className="mt-6 grid gap-4 text-center">
+            <section className="border border-ink bg-flap px-4 py-5">
+              <p className="font-display text-[0.68rem] tracking-[0.18em] uppercase text-ink-soft">Groom’s family</p>
+              <h3 className="mt-2 font-display text-2xl font-semibold">{groom.first}</h3>
+              <p className="mt-2 font-display text-lg leading-snug">Son of {groom.parents}</p>
+              <div className="mx-auto my-3 h-px w-8 bg-ink/30" />
+              <p className="font-display text-base italic leading-snug text-ink-soft">
+                Grandparents: {groom.grandparents}
+              </p>
+              <div className="mt-4 border-t border-ink/15 pt-3">
+                <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">Brothers</h4>
+                <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-display text-base leading-snug">
+                  {groom.brothers.map((name) => (
+                    <li key={name}>{name}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-4 border-t border-ink/15 pt-3">
+                <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">Home</h4>
+                <p className="mt-2 font-display text-base leading-relaxed">
+                  {home.lines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+                <ul className="mt-2 flex flex-wrap justify-center gap-x-3">
+                  {home.phones.map((phone) => (
+                    <li key={phone} className="flex items-center gap-2">
+                      <a href={telHref(phone)} className="inline-flex min-h-11 items-center font-display text-base">
+                        {phone}
+                      </a>
+                      <a
+                        href={whatsappHref(phone, hello)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex min-h-11 items-center font-display text-[0.68rem] tracking-[0.14em] uppercase underline decoration-ink/30 underline-offset-4"
+                      >
+                        WhatsApp
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <Button asChild variant="outline" className="mt-2">
+                  <a href={mapHref(home.mapQuery)} target="_blank" rel="noreferrer">
+                    Map the house
                   </a>
-                  <a
-                    href={whatsappHref(phone, hello)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex min-h-12 items-center font-display text-sm tracking-[0.16em] uppercase underline decoration-ink/30 underline-offset-4"
-                  >
-                    WhatsApp
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <Button asChild variant="outline" className="mt-2 w-full sm:w-auto">
-              <a href={mapHref(home.mapQuery)} target="_blank" rel="noreferrer">
-                Map the house
-              </a>
-            </Button>
-            <h4 className="mt-8 font-display text-2xl italic">Brothers</h4>
-            <ul className="mt-3 space-y-1 font-display text-lg">
-              {groom.brothers.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-          </section>
+                </Button>
+              </div>
+            </section>
 
-          <section>
-            <h3 className="font-script text-4xl">{bride.first}</h3>
-            <p className="mt-3 font-display text-lg leading-relaxed">Daughter of {bride.parents}</p>
-            <p className="mt-4 font-display text-lg italic leading-snug">
-              {bride.addressLines.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-            </p>
-            <h4 className="mt-8 font-display text-2xl italic">{bride.grandparentsLabel}</h4>
-            <p className="mt-2 font-display text-lg leading-relaxed">{bride.grandparents}</p>
-          </section>
+            <section className="border border-ink bg-flap px-4 py-5">
+              <p className="font-display text-[0.68rem] tracking-[0.18em] uppercase text-ink-soft">Bride’s family</p>
+              <h3 className="mt-2 font-display text-2xl font-semibold">{bride.first}</h3>
+              <p className="mt-2 font-display text-lg leading-snug">Daughter of {bride.parents}</p>
+              <p className="mt-1 font-display text-base italic text-ink-soft">
+                {bride.addressLines.join(", ")}
+              </p>
+              <div className="mx-auto my-3 h-px w-8 bg-ink/30" />
+              <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">{bride.grandparentsLabel}</h4>
+              <p className="mt-2 font-display text-base leading-snug">{bride.grandparents}</p>
+            </section>
+          </div>
         </div>
       </article>
     </Reveal>
