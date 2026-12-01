@@ -45,7 +45,7 @@ export default function App() {
 
   return (
     <>
-      <Petals />
+      {stage === "card" ? <Petals /> : null}
       {stage === "seal" ? <Seal onOpen={() => go("date")} /> : null}
       {stage === "date" ? (
         <Scratch
