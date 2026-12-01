@@ -1,4 +1,8 @@
-import { useEffect, useRef } from "react"
+import { useRef, useState } from "react"
+
+const COLS = 10
+const ROWS = 6
+const CELLS = COLS * ROWS
 
 export function Scratch({
   day,
@@ -11,87 +15,78 @@ export function Scratch({
   dinner: string
   onDone: () => void
 }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const board = useRef<HTMLDivElement>(null)
   const finished = useRef(false)
+  const [open, setOpen] = useState<boolean[]>(() => Array.from({ length: CELLS }, () => false))
 
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-
-    const rect = canvas.getBoundingClientRect()
-    const ratio = window.devicePixelRatio || 1
-    canvas.width = Math.floor(rect.width * ratio)
-    canvas.height = Math.floor(rect.height * ratio)
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-    ctx.fillStyle = "#e7b7c4"
-    ctx.fillRect(0, 0, rect.width, rect.height)
-    ctx.strokeStyle = "#6e2a34"
-    ctx.globalAlpha = 0.35
-    for (let y = 18; y < rect.height; y += 14) {
-      ctx.beginPath()
-      ctx.moveTo(0, y)
-      ctx.lineTo(rect.width, y + 4)
-      ctx.stroke()
-    }
-    ctx.globalAlpha = 1
-    ctx.fillStyle = "#6e2a34"
-    ctx.globalAlpha = 0.85
-    ctx.font = "600 13px 'Cormorant Garamond', Palatino, serif"
-    ctx.textAlign = "center"
-    ctx.textBaseline = "middle"
-    ctx.fillText("SCRATCH TO REVEAL", rect.width / 2, 28)
-    ctx.globalAlpha = 1
-  }, [])
-
-  const scratchAt = (clientX: number, clientY: number) => {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext("2d")
-    if (!canvas || !ctx || finished.current) return
-    const rect = canvas.getBoundingClientRect()
-    const x = clientX - rect.left
-    const y = clientY - rect.top
-    ctx.globalCompositeOperation = "destination-out"
-    ctx.beginPath()
-    ctx.arc(x, y, 22, 0, Math.PI * 2)
-    ctx.fill()
-
-    const sample = ctx.getImageData(0, 0, canvas.width, canvas.height).data
-    let clear = 0
-    let total = 0
-    for (let i = 3; i < sample.length; i += 64) {
-      total += 1
-      if (sample[i] < 24) clear += 1
-    }
-    if (total > 0 && clear / total > 0.42) {
-      finished.current = true
-      onDone()
-    }
+  const reveal = (clientX: number, clientY: number) => {
+    const node = board.current
+    if (!node || finished.current) return
+    const rect = node.getBoundingClientRect()
+    const col = Math.floor(((clientX - rect.left) / rect.width) * COLS)
+    const row = Math.floor(((clientY - rect.top) / rect.height) * ROWS)
+    if (col < 0 || row < 0 || col >= COLS || row >= ROWS) return
+    setOpen((current) => {
+      if (finished.current) return current
+      const next = current.slice()
+      for (let y = row - 1; y <= row + 1; y += 1) {
+        for (let x = col - 1; x <= col + 1; x += 1) {
+          if (x < 0 || y < 0 || x >= COLS || y >= ROWS) continue
+          next[y * COLS + x] = true
+        }
+      }
+      const cleared = next.filter(Boolean).length
+      if (cleared / CELLS > 0.45) {
+        finished.current = true
+        window.setTimeout(onDone, 180)
+      }
+      return next
+    })
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-table px-6 text-ink">
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-table px-6 text-ink">
       <p className="font-display text-[0.72rem] tracking-[0.22em] uppercase text-ink-soft">The date</p>
       <div className="relative mt-6 h-52 w-full max-w-sm border border-ink bg-paper">
-        <div className="flex h-full flex-col items-center justify-center text-center">
+        <div className="flex h-full flex-col items-center justify-center px-4 text-center">
           <p className="font-display text-6xl leading-none font-semibold">{day}</p>
           <p className="mt-2 font-display text-lg tracking-[0.14em] uppercase">{rest}</p>
           <p className="mt-2 font-display text-lg italic text-ink-soft">{dinner}</p>
         </div>
-        <canvas
-          ref={canvasRef}
-          className="absolute inset-0 h-full w-full touch-none"
+        <div
+          ref={board}
+          className="absolute inset-0 grid touch-none"
+          style={{ gridTemplateColumns: `repeat(${COLS}, 1fr)`, gridTemplateRows: `repeat(${ROWS}, 1fr)` }}
           aria-label="Scratch to reveal the wedding date"
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId)
-            scratchAt(event.clientX, event.clientY)
+            reveal(event.clientX, event.clientY)
           }}
           onPointerMove={(event) => {
             if (event.buttons === 0 && event.pointerType === "mouse") return
-            scratchAt(event.clientX, event.clientY)
+            reveal(event.clientX, event.clientY)
           }}
-        />
+        >
+          {open.map((cleared, index) => (
+            <span
+              key={index}
+              className={cleared ? "bg-transparent" : "bg-blush"}
+              style={
+                cleared
+                  ? undefined
+                  : {
+                      backgroundImage:
+                        "repeating-linear-gradient(180deg, transparent, transparent 12px, rgba(110,42,52,0.18) 12px, rgba(110,42,52,0.18) 13px)",
+                    }
+              }
+            />
+          ))}
+          {open.filter(Boolean).length === 0 ? (
+            <span className="pointer-events-none absolute inset-x-0 top-3 text-center font-display text-sm tracking-[0.16em] uppercase">
+              Scratch to reveal
+            </span>
+          ) : null}
+        </div>
       </div>
       <button type="button" onClick={onDone} className="mt-8 font-display text-base underline decoration-ink/30 underline-offset-4">
         Show me the date

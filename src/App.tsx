@@ -28,6 +28,13 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    document.body.style.overflow = stage === "card" ? "" : "hidden"
+    return () => {
+      document.body.style.overflow = ""
+    }
+  }, [stage])
+
+  useEffect(() => {
     document.title = `${couple} · ${wedding.when.dateLine}`
     const description = document.querySelector('meta[name="description"]')
     if (description) {
@@ -55,7 +62,10 @@ export default function App() {
           onDone={() => go("card")}
         />
       ) : null}
-      <main className="relative z-10 mx-auto w-full max-w-[28rem] overflow-x-clip px-4 pt-10 pb-28">
+      <main
+        className="relative z-10 mx-auto w-full max-w-[28rem] overflow-x-clip px-4 pt-10 pb-28"
+        hidden={stage !== "card"}
+      >
         <Invitation wedding={wedding} />
         <div className="mt-14 grid gap-14">
           <Banquet wedding={wedding} />
