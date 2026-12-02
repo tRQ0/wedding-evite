@@ -14,7 +14,7 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
   const [guests, setGuests] = useState("1")
   const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
-  const [target, setTarget] = useState(wedding.phones[0] ?? "")
+  const [target, setTarget] = useState(wedding.phones[0]?.number ?? "")
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
   const [copied, setCopied] = useState(false)
@@ -134,16 +134,16 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
               <legend className="font-display text-lg">Send the note to</legend>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
                 {wedding.phones.map((item) => (
-                  <label key={item} className="flex min-h-12 items-center gap-3 border border-ink/15 bg-white/40 px-3">
+                  <label key={item.number} className="flex min-h-12 items-center gap-3 border border-ink/15 bg-white/40 px-3">
                     <input
                       type="radio"
                       name="target"
-                      value={item}
-                      checked={target === item}
-                      onChange={() => setTarget(item)}
+                      value={item.number}
+                      checked={target === item.number}
+                      onChange={() => setTarget(item.number)}
                       className="accent-ink"
                     />
-                    <span className="font-display text-lg">{item}</span>
+                    <span className="font-display text-lg">{item.number} {item.name}</span>
                   </label>
                 ))}
               </div>

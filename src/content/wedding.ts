@@ -2,6 +2,11 @@
  * Every name, time, and address on the site comes from here.
  */
 
+export type Phone = {
+  number: string
+  name: string
+}
+
 export type Wedding = {
   groom: {
     first: string
@@ -16,10 +21,11 @@ export type Wedding = {
     addressLines: readonly string[]
     grandparentsLabel: string
     grandparents: string
+    phones: readonly Phone[]
   }
   home: {
     lines: readonly string[]
-    phones: readonly string[]
+    phones: readonly Phone[]
     mapQuery: string
   }
   banquet: {
@@ -36,9 +42,18 @@ export type Wedding = {
   }
   hosts: string
   invitationLine: string
-  phones: readonly string[]
+  phones: readonly Phone[]
   blessing: { line: string; meaning: string }
 }
+
+const groomPhones = [
+  { number: "8219265881", name: "Pradeep Sharma" },
+  { number: "9736907366", name: "Tushar Sharma" },
+] as const satisfies readonly Phone[]
+
+const bridePhones = [
+  { number: "9336361716", name: "Mr. Brajendra" },
+] as const satisfies readonly Phone[]
 
 export const wedding: Wedding = {
   groom: {
@@ -63,6 +78,7 @@ export const wedding: Wedding = {
     addressLines: ["1009A, Rawatpur", "Kanpur"],
     grandparentsLabel: "Dada & Dadi",
     grandparents: "Late G.P. Singh & Smt. Darshan Rani",
+    phones: bridePhones,
   },
   home: {
     lines: [
@@ -71,7 +87,7 @@ export const wedding: Wedding = {
       "Totaram Bazar, Tri Nagar",
       "Delhi-110035",
     ],
-    phones: ["8219265881", "9736907366"],
+    phones: groomPhones,
     mapQuery: "House No. 2471/190 Totaram Bazar Tri Nagar Delhi 110035",
   },
   banquet: {
@@ -88,7 +104,7 @@ export const wedding: Wedding = {
   },
   hosts: "Pradeep Sharma & Beena Sharma",
   invitationLine: "request the honour of your presence at the wedding of their son",
-  phones: ["8219265881", "9736907366"],
+  phones: [...groomPhones, ...bridePhones],
   blessing: {
     line: "शुभ विवाह",
     meaning: "A blessed wedding.",

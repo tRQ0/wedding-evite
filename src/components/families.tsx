@@ -40,12 +40,12 @@ export function Families({ wedding }: { wedding: Wedding }) {
                 </p>
                 <ul className="mt-2 flex flex-wrap justify-center gap-x-3">
                   {home.phones.map((phone) => (
-                    <li key={phone} className="flex items-center gap-2">
-                      <a href={telHref(phone)} className="inline-flex min-h-11 items-center font-display text-base">
-                        {phone}
+                    <li key={phone.number} className="flex items-center gap-2">
+                      <a href={telHref(phone.number)} className="inline-flex min-h-11 items-center font-display text-base">
+                        {phone.number} {phone.name}
                       </a>
                       <a
-                        href={whatsappHref(phone, hello)}
+                        href={whatsappHref(phone.number, hello)}
                         target="_blank"
                         rel="noreferrer"
                         className="inline-flex min-h-11 items-center font-display text-[0.68rem] tracking-[0.14em] uppercase underline decoration-ink/30 underline-offset-4"
@@ -73,6 +73,23 @@ export function Families({ wedding }: { wedding: Wedding }) {
               <div className="mx-auto my-3 h-px w-8 bg-ink/30" />
               <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">{bride.grandparentsLabel}</h4>
               <p className="mt-2 font-display text-base leading-snug">{bride.grandparents}</p>
+              <ul className="mt-3 flex flex-wrap justify-center gap-x-3">
+                {bride.phones.map((phone) => (
+                  <li key={phone.number} className="flex items-center gap-2">
+                    <a href={telHref(phone.number)} className="inline-flex min-h-11 items-center font-display text-base">
+                      {phone.number} {phone.name}
+                    </a>
+                    <a
+                      href={whatsappHref(phone.number, hello)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center font-display text-[0.68rem] tracking-[0.14em] uppercase underline decoration-ink/30 underline-offset-4"
+                    >
+                      WhatsApp
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </section>
           </div>
         </div>
