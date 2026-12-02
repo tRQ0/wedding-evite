@@ -52,7 +52,7 @@ const groomPhones = [
 ] as const satisfies readonly Phone[]
 
 const bridePhones = [
-  { number: "9336361716", name: "Mr. Brajendra" },
+  { number: "9336361716", name: "Brajendra" },
 ] as const satisfies readonly Phone[]
 
 export const wedding: Wedding = {
