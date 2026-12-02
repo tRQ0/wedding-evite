@@ -12,6 +12,7 @@ export type Wedding = {
     first: string
     last: string
     parents: string
+    presentaries: string
     grandparents: string
     brothers: readonly string[]
   }
@@ -60,6 +61,7 @@ export const wedding: Wedding = {
     first: "Tushar",
     last: "Sharma",
     parents: "Pradeep Sharma & Beena Sharma",
+    presentaries: "Mr. Pradeep Sharma & Mrs. Beena Sharma",
     grandparents: "Late Shri Om Prakash & Smt. Omwati",
     brothers: [
       "Rakesh Sharma",

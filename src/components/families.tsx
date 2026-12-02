@@ -49,6 +49,9 @@ export function Families({ wedding }: { wedding: Wedding }) {
               <p className="font-display text-[0.68rem] tracking-[0.18em] uppercase text-ink-soft">Groom’s family</p>
               <h3 className="mt-2 font-display text-2xl font-semibold">{groom.first}</h3>
               <p className="mt-2 font-display text-lg leading-snug">Son of {groom.parents}</p>
+              <p className="mt-2 font-display text-base italic leading-snug text-ink-soft">
+                Presentaries: {groom.presentaries}
+              </p>
               <div className="mx-auto my-3 h-px w-8 bg-ink/30" />
               <p className="font-display text-base italic leading-snug text-ink-soft">
                 Grandparents: {groom.grandparents}
