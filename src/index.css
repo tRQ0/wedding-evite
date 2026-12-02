@@ -480,8 +480,6 @@
 .scratch-card {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  min-height: 180px;
   overflow: hidden;
   border: 1px solid rgba(110, 42, 52, 0.2);
   background: #f7f2e8;
@@ -490,13 +488,11 @@
 }
 
 .scratch-under {
-  position: absolute;
-  inset: 0;
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 8px;
-  padding: 16px;
+  padding: 22px 14px;
 }
 
 .scratch-rule {
@@ -533,19 +529,6 @@
   font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-
-.scratch-after {
-  width: 100%;
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-}
-
-.scratch.is-open .scratch-after {
-  max-height: 280px;
-  opacity: 1;
-  transition: opacity 0.8s ease, max-height 0.8s ease;
 }
 
 @keyframes seal-pulse {

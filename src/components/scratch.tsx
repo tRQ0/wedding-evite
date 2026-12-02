@@ -175,6 +175,7 @@ export function Scratch({
         <div className="scratch-under">
           <p className="font-display text-[0.72rem] tracking-[0.28em] uppercase text-ink-soft">{weekday}</p>
           <p className="font-display text-4xl leading-none">{date}</p>
+          {children}
         </div>
         <canvas ref={foil} className="scratch-foil" />
         <canvas ref={dust} className="scratch-dust" />
@@ -182,7 +183,6 @@ export function Scratch({
       <button type="button" className="scratch-show" hidden={open} onClick={() => reveal(true)}>
         Can't scratch? Show me the date
       </button>
-      <div className="scratch-after">{children}</div>
     </div>
   )
 }

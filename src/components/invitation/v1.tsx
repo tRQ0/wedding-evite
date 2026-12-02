@@ -24,7 +24,7 @@ function Countdown({ target }: { target: string }) {
   ]
 
   return (
-    <dl className="mt-6 grid grid-cols-4 gap-2" aria-label="Time until dinner">
+    <dl className="mt-3 grid w-full grid-cols-4 gap-2" aria-label="Countdown">
       {cells.map((cell) => (
         <div key={cell.label} className="border border-ink/20 bg-paper py-3">
           <dd className="font-display text-2xl leading-none">{cell.value}</dd>
@@ -52,7 +52,6 @@ export function Invitation({ wedding }: { wedding: Wedding }) {
         <span className="font-script text-6xl leading-none">{bride.first}</span>
       </h1>
       <Scratch weekday={when.weekday} date={when.dateLine}>
-        <h2 className="mt-10 font-display text-[0.72rem] tracking-[0.2em] uppercase text-ink-soft">Until dinner</h2>
         <Countdown target={when.countdownTo} />
       </Scratch>
     </header>
