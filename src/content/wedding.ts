@@ -60,7 +60,7 @@ export const wedding: Wedding = {
     first: "Tushar",
     last: "Sharma",
     parents: "Pradeep Sharma & Beena Sharma",
-    grandparents: "Omwati & Late Shri Omprakash",
+    grandparents: "Smt. Omwati & Late Shri Omprakash",
     brothers: [
       "Rakesh Sharma",
       "Naresh Sharma",
