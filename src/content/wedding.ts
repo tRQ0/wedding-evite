@@ -74,7 +74,7 @@ export const wedding: Wedding = {
   bride: {
     first: "Satakshi",
     parents: "Mr. Brajendra & Mrs. Mamta",
-    addressLines: ["1009A, Rawatpur", "Kanpur"],
+    addressLines: ["Plot No. 1009", "Ramlala Road, Rawatpur", "Kanpur-208019"],
     grandparents: "Late Shri Gyan Prakash & Smt. Darshan Rani",
     phones: bridePhones,
   },
