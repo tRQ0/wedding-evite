@@ -19,7 +19,6 @@ export type Wedding = {
     first: string
     parents: string
     addressLines: readonly string[]
-    grandparentsLabel: string
     grandparents: string
     phones: readonly Phone[]
   }
@@ -60,7 +59,7 @@ export const wedding: Wedding = {
     first: "Tushar",
     last: "Sharma",
     parents: "Pradeep Sharma & Beena Sharma",
-    grandparents: "Smt. Omwati & Late Shri Omprakash",
+    grandparents: "Late Shri Om Prakash & Smt. Omwati",
     brothers: [
       "Rakesh Sharma",
       "Naresh Sharma",
@@ -76,7 +75,6 @@ export const wedding: Wedding = {
     first: "Satakshi",
     parents: "Mr. Brajendra & Mrs. Mamta",
     addressLines: ["1009A, Rawatpur", "Kanpur"],
-    grandparentsLabel: "Dada & Dadi",
     grandparents: "Late Shri Gyan Prakash & Smt. Darshan Rani",
     phones: bridePhones,
   },

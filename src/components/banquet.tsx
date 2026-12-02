@@ -54,13 +54,6 @@ export function Banquet({ wedding }: { wedding: Wedding }) {
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
           />
-          <div className="mt-4 text-center">
-            <Button asChild variant="outline">
-              <a href={mapHref(banquet.mapQuery)} target="_blank" rel="noreferrer">
-                Get directions
-              </a>
-            </Button>
-          </div>
         </div>
       </section>
     </Reveal>

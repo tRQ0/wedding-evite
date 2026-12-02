@@ -83,13 +83,21 @@ export function Families({ wedding }: { wedding: Wedding }) {
               <p className="font-display text-[0.68rem] tracking-[0.18em] uppercase text-ink-soft">Bride’s family</p>
               <h3 className="mt-2 font-display text-2xl font-semibold">{bride.first}</h3>
               <p className="mt-2 font-display text-lg leading-snug">Daughter of {bride.parents}</p>
-              <p className="mt-1 font-display text-base italic text-ink-soft">
-                {bride.addressLines.join(", ")}
-              </p>
               <div className="mx-auto my-3 h-px w-8 bg-ink/30" />
-              <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">{bride.grandparentsLabel}</h4>
-              <p className="mt-2 font-display text-base leading-snug">{bride.grandparents}</p>
-              <PhoneList phones={bride.phones} hello={hello} />
+              <p className="font-display text-base italic leading-snug text-ink-soft">
+                Grandparents: {bride.grandparents}
+              </p>
+              <div className="mt-4 border-t border-ink/15 pt-3">
+                <h4 className="font-display text-[0.68rem] tracking-[0.16em] uppercase">Home</h4>
+                <p className="mt-2 font-display text-base leading-relaxed">
+                  {bride.addressLines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </p>
+                <PhoneList phones={bride.phones} hello={hello} />
+              </div>
             </section>
           </div>
         </div>
