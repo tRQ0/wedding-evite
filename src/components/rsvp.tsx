@@ -14,7 +14,8 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
   const [guests, setGuests] = useState("1")
   const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
-  const [target, setTarget] = useState(wedding.phones[0]?.number ?? "")
+  const [targets, setTargets] = useState(() => wedding.phones.map((item) => item.number))
+  const [sentTo, setSentTo] = useState<string[]>([])
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
   const [copied, setCopied] = useState(false)
@@ -29,12 +30,19 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
       })
       return
     }
+    if (targets.length === 0) {
+      setError("Choose at least one person to receive the note.")
+      return
+    }
     const next = composeRsvp({ name, guests, phone, note, couple, attending })
-    const href = whatsappHref(target, next)
-    const opened = window.open(href, "_blank")
-    if (opened) opened.opener = null
+    const opened = targets.map((number) => {
+      const tab = window.open(whatsappHref(number, next), "_blank")
+      if (tab) tab.opener = null
+      return Boolean(tab)
+    })
+    setSentTo(targets)
     setMessage(next)
-    setHint(opened ? "" : "WhatsApp did not open. Use the button below.")
+    setHint(opened.every(Boolean) ? "" : "A chat did not open. Use the links below.")
     setError("")
     setCopied(false)
   }
@@ -136,11 +144,17 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
                 {wedding.phones.map((item) => (
                   <label key={item.number} className="flex min-h-12 items-center gap-3 border border-ink/15 bg-white/40 px-3">
                     <input
-                      type="radio"
+                      type="checkbox"
                       name="target"
                       value={item.number}
-                      checked={target === item.number}
-                      onChange={() => setTarget(item.number)}
+                      checked={targets.includes(item.number)}
+                      onChange={() =>
+                        setTargets((current) =>
+                          current.includes(item.number)
+                            ? current.filter((number) => number !== item.number)
+                            : [...current, item.number],
+                        )
+                      }
                       className="accent-ink"
                     />
                     <span className="font-display text-lg">{item.number} {item.name}</span>
@@ -178,11 +192,16 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
                 <Button type="button" variant="outline" onClick={() => void copy()}>
                   {copied ? "Copied" : "Copy the note"}
                 </Button>
-                <Button asChild variant="outline">
-                  <a href={whatsappHref(target, message)} target="_blank" rel="noreferrer">
-                    Open WhatsApp again
-                  </a>
-                </Button>
+                {sentTo.map((number) => {
+                  const person = wedding.phones.find((item) => item.number === number)
+                  return (
+                    <Button key={number} asChild variant="outline">
+                      <a href={whatsappHref(number, message)} target="_blank" rel="noreferrer">
+                        {person?.name ?? number}
+                      </a>
+                    </Button>
+                  )
+                })}
               </div>
               {hint ? <p className="mt-3 font-display text-lg">{hint}</p> : null}
             </div>
