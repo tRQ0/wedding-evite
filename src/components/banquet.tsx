@@ -1,4 +1,3 @@
-import { useState } from "react"
 import type { Wedding } from "@/content/wedding"
 import { couple } from "@/content/wedding"
 import { calendarHref, mapHref } from "@/lib/invite"
@@ -7,7 +6,6 @@ import { Reveal } from "@/components/reveal"
 
 export function Banquet({ wedding }: { wedding: Wedding }) {
   const { banquet, when } = wedding
-  const [showMap, setShowMap] = useState(false)
   const place = `${banquet.name}, ${banquet.lines.join(", ")}`
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(banquet.mapQuery)}&z=15&output=embed`
 
@@ -49,23 +47,13 @@ export function Banquet({ wedding }: { wedding: Wedding }) {
         <div className="mt-8">
           <h2 className="text-center font-display text-3xl italic">Finding us</h2>
           <p className="mt-2 text-center font-display text-lg">{place}</p>
-          {showMap ? (
-            <iframe
-              title={`Map of ${banquet.name}`}
-              src={mapSrc}
-              className="mt-4 h-64 w-full border border-ink"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          ) : (
-            <button
-              type="button"
-              onClick={() => setShowMap(true)}
-              className="mt-4 flex h-40 w-full items-center justify-center border border-dashed border-ink/40 bg-paper font-display text-lg"
-            >
-              Tap to load the map
-            </button>
-          )}
+          <iframe
+            title={`Map of ${banquet.name}`}
+            src={mapSrc}
+            className="mt-4 h-64 w-full border border-ink"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
           <div className="mt-4 text-center">
             <Button asChild variant="outline">
               <a href={mapHref(banquet.mapQuery)} target="_blank" rel="noreferrer">
