@@ -35,14 +35,19 @@ export function Rsvp({ wedding }: { wedding: Wedding }) {
       return
     }
     const next = composeRsvp({ name, guests, phone, note, couple, attending })
-    const opened = targets.map((number) => {
-      const tab = window.open(whatsappHref(number, next), "_blank")
-      if (tab) tab.opener = null
-      return Boolean(tab)
-    })
+    const [first, ...rest] = targets
+    const recipient = wedding.phones.find((item) => item.number === first)
+    const tab = window.open(whatsappHref(first, next), "_blank")
+    if (tab) tab.opener = null
     setSentTo(targets)
     setMessage(next)
-    setHint(opened.every(Boolean) ? "" : "A chat did not open. Use the links below.")
+    setHint(
+      tab
+        ? rest.length > 0
+          ? `WhatsApp opened for ${recipient?.name ?? first}. Open the same note for the others below.`
+          : ""
+        : "The chat did not open. Use the links below.",
+    )
     setError("")
     setCopied(false)
   }
