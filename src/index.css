@@ -676,6 +676,23 @@
   }
 }
 
+.song-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .song-hint,
+  .group:focus-visible .song-hint {
+    display: block;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .song-hint {
+    display: block;
+  }
+}
+
 .play-mark,
 .wave {
   transition:

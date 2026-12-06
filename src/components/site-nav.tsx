@@ -51,7 +51,7 @@ export function SiteNav({ playing, title, onMusic }: { playing: boolean; title: 
           aria-pressed={playing}
           className="group absolute bottom-[calc(100%+0.5rem)] right-3 grid h-11 w-11 place-items-center rounded-full border border-ink bg-paper shadow-[0_12px_28px_rgba(80,40,45,0.16)]"
         >
-          <span className="pointer-events-none absolute right-0 bottom-[calc(100%+0.45rem)] hidden border border-ink bg-paper px-2 py-1 font-display text-sm whitespace-nowrap text-ink group-hover:block group-focus-visible:block">
+          <span className="song-hint pointer-events-none absolute right-0 bottom-[calc(100%+0.45rem)] border border-ink bg-paper px-2 py-1 font-display text-sm whitespace-nowrap text-ink">
             {title}
           </span>
           <span className="grid h-5 w-5 place-items-center">
