@@ -43,6 +43,7 @@ export type Wedding = {
   invitationLine: string
   phones: readonly Phone[]
   blessing: { line: string; meaning: string }
+  music: { youtubeId: string; title: string }
 }
 
 const groomPhones = [
@@ -107,6 +108,10 @@ export const wedding: Wedding = {
   blessing: {
     line: "शुभ विवाह",
     meaning: "A blessed wedding.",
+  },
+  music: {
+    youtubeId: "SxlfcwqPSU4",
+    title: "Jashn-e-Bahaara",
   },
 }
 

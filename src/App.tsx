@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { couple, wedding } from "@/content/wedding"
 import { Banquet } from "@/components/banquet"
 import { Families } from "@/components/families"
@@ -6,6 +6,7 @@ import { Footer } from "@/components/footer"
 import { Invitation } from "@/components/invitation/v2"
 import { Petals } from "@/components/petals"
 import { Rsvp } from "@/components/rsvp"
+import { InviteMusic, type InviteMusicHandle } from "@/components/invite-music"
 import { Seal } from "@/components/seal"
 import { SiteNav } from "@/components/site-nav"
 
@@ -19,6 +20,8 @@ function readStage(): Stage {
 
 export default function App() {
   const [stage, setStage] = useState<Stage>("seal")
+  const [playing, setPlaying] = useState(false)
+  const musicRef = useRef<InviteMusicHandle>(null)
 
   useEffect(() => {
     setStage(readStage())
@@ -50,7 +53,15 @@ export default function App() {
   return (
     <>
       {stage === "card" ? <Petals /> : null}
-      {stage === "seal" ? <Seal onOpen={() => go("card")} /> : null}
+      <InviteMusic ref={musicRef} videoId={wedding.music.youtubeId} onPlaying={setPlaying} />
+      {stage === "seal" ? (
+        <Seal
+          onOpen={() => {
+            musicRef.current?.startAfterCard()
+            go("card")
+          }}
+        />
+      ) : null}
       {stage === "card" ? (
         <main className="relative z-10 mx-auto w-full max-w-[28rem] overflow-x-clip px-4 pt-10 pb-28">
           <Invitation wedding={wedding} />
@@ -62,7 +73,9 @@ export default function App() {
           <Footer wedding={wedding} />
         </main>
       ) : null}
-      {stage === "card" ? <SiteNav /> : null}
+      {stage === "card" ? (
+        <SiteNav playing={playing} title={wedding.music.title} onMusic={() => musicRef.current?.toggle()} />
+      ) : null}
     </>
   )
 }
