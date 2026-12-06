@@ -676,6 +676,27 @@
   }
 }
 
+.play-mark,
+.wave {
+  transition:
+    opacity 0.32s ease,
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.play-mark {
+  transform: translateX(1px);
+}
+
+.play-mark.is-gone,
+.wave.is-gone {
+  opacity: 0;
+  transform: scale(0.55);
+}
+
+.play-mark.is-gone {
+  transform: translateX(1px) scale(0.55);
+}
+
 .wave rect {
   fill: currentColor;
   transform-box: fill-box;
@@ -720,6 +741,11 @@
     opacity: 1;
     transform: none;
     stroke-dashoffset: 0;
+  }
+
+  .play-mark,
+  .wave {
+    transition: none;
   }
 }
 

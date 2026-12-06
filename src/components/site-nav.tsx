@@ -54,19 +54,26 @@ export function SiteNav({ playing, title, onMusic }: { playing: boolean; title: 
           <span className="pointer-events-none absolute right-0 bottom-[calc(100%+0.45rem)] hidden border border-ink bg-paper px-2 py-1 font-display text-sm whitespace-nowrap text-ink group-hover:block group-focus-visible:block">
             {title}
           </span>
-          {playing ? (
-            <svg viewBox="0 0 28 24" className="wave is-on h-5 w-5" aria-hidden>
+          <span className="grid h-5 w-5 place-items-center">
+            <svg
+              viewBox="0 0 12 14"
+              className={`play-mark col-start-1 row-start-1 h-3.5 w-3 fill-current${playing ? " is-gone" : ""}`}
+              aria-hidden
+            >
+              <path d="M0 0v14l12-7z" />
+            </svg>
+            <svg
+              viewBox="0 0 28 24"
+              className={`wave col-start-1 row-start-1 h-5 w-5${playing ? " is-on" : " is-gone"}`}
+              aria-hidden
+            >
               <rect x="1.5" y="8" width="3" height="8" rx="1.5" />
               <rect x="6.75" y="5" width="3" height="14" rx="1.5" />
               <rect x="12" y="2" width="3" height="20" rx="1.5" />
               <rect x="17.25" y="5" width="3" height="14" rx="1.5" />
               <rect x="22.5" y="8" width="3" height="8" rx="1.5" />
             </svg>
-          ) : (
-            <svg viewBox="0 0 12 14" className="ml-0.5 h-3.5 w-3 fill-current" aria-hidden>
-              <path d="M0 0v14l12-7z" />
-            </svg>
-          )}
+          </span>
         </button>
       </div>
       {shared && shared !== "Link copied" ? (
