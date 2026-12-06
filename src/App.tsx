@@ -13,6 +13,7 @@ import { SiteNav } from "@/components/site-nav"
 type Stage = "seal" | "card"
 
 const STAGE_KEY = "invite-stage"
+const CARD_RISE_FALLBACK_MS = 2200
 
 function readStage(): Stage {
   return sessionStorage.getItem(STAGE_KEY) === "card" ? "card" : "seal"
@@ -31,6 +32,39 @@ export default function App() {
     document.body.style.overflow = stage === "card" ? "" : "hidden"
     return () => {
       document.body.style.overflow = ""
+    }
+  }, [stage])
+
+  useEffect(() => {
+    if (stage !== "card") return
+    musicRef.current?.arm()
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (reduce) {
+      musicRef.current?.startAfterCard()
+      return
+    }
+
+    const header = document.getElementById("invitation")
+    const last = header?.lastElementChild
+    if (!header || !last) {
+      const timer = window.setTimeout(() => musicRef.current?.startAfterCard(), CARD_RISE_FALLBACK_MS)
+      return () => window.clearTimeout(timer)
+    }
+
+    let started = false
+    const start = () => {
+      if (started) return
+      started = true
+      musicRef.current?.startAfterCard()
+    }
+    const onEnd = (event: AnimationEvent) => {
+      if (event.target === last && event.animationName === "rise") start()
+    }
+    header.addEventListener("animationend", onEnd)
+    const timer = window.setTimeout(start, CARD_RISE_FALLBACK_MS)
+    return () => {
+      header.removeEventListener("animationend", onEnd)
+      window.clearTimeout(timer)
     }
   }, [stage])
 
@@ -57,7 +91,7 @@ export default function App() {
       {stage === "seal" ? (
         <Seal
           onOpen={() => {
-            musicRef.current?.startAfterCard()
+            musicRef.current?.arm()
             go("card")
           }}
         />

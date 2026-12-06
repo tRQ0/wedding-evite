@@ -1,7 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react"
 
-const CARD_RISE_MS = 1600
-
 type Player = {
   playVideo: () => void
   pauseVideo: () => void
@@ -35,6 +33,7 @@ declare global {
 }
 
 export type InviteMusicHandle = {
+  arm: () => void
   startAfterCard: () => void
   toggle: () => void
 }
@@ -56,46 +55,50 @@ function loadApi(): Promise<void> {
   })
 }
 
-function soundDelay(): number {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : CARD_RISE_MS
-}
+type Want = "idle" | "hold" | "play"
 
 export const InviteMusic = forwardRef<InviteMusicHandle, { videoId: string; onPlaying: (playing: boolean) => void }>(
   function InviteMusic({ videoId, onPlaying }, ref) {
     const hostRef = useRef<HTMLDivElement>(null)
     const playerRef = useRef<Player | null>(null)
-    const armedAt = useRef<number | null>(null)
-    const unmuteTimer = useRef(0)
+    const wantRef = useRef<Want>("idle")
     const playingRef = useRef(false)
 
-    const kick = () => {
+    const apply = () => {
       const player = playerRef.current
-      if (!player || armedAt.current == null) return
-      player.mute()
+      const want = wantRef.current
+      if (!player || want === "idle") return
+      if (want === "hold") player.mute()
+      else player.unMute()
       player.playVideo()
-      window.clearTimeout(unmuteTimer.current)
-      const remaining = Math.max(0, soundDelay() - (performance.now() - armedAt.current))
-      unmuteTimer.current = window.setTimeout(() => player.unMute(), remaining)
     }
 
     useImperativeHandle(ref, () => ({
+      arm: () => {
+        if (wantRef.current === "play") return
+        wantRef.current = "hold"
+        apply()
+      },
       startAfterCard: () => {
-        armedAt.current = performance.now()
-        kick()
+        wantRef.current = "play"
+        apply()
+        if (!playerRef.current) return
+        playingRef.current = true
+        onPlaying(true)
       },
       toggle: () => {
-        const player = playerRef.current
-        if (!player) {
-          armedAt.current = performance.now() - soundDelay()
+        if (playingRef.current && wantRef.current === "play") {
+          wantRef.current = "idle"
+          playingRef.current = false
+          onPlaying(false)
+          playerRef.current?.pauseVideo()
           return
         }
-        window.clearTimeout(unmuteTimer.current)
-        if (playingRef.current) {
-          player.pauseVideo()
-          return
-        }
-        player.unMute()
-        player.playVideo()
+        wantRef.current = "play"
+        apply()
+        if (!playerRef.current) return
+        playingRef.current = true
+        onPlaying(true)
       },
     }))
 
@@ -126,11 +129,12 @@ export const InviteMusic = forwardRef<InviteMusicHandle, { videoId: string; onPl
           events: {
             onReady: (event) => {
               playerRef.current = event.target
-              if (!dead) kick()
+              if (!dead) apply()
             },
             onStateChange: (event) => {
               const state = window.YT?.PlayerState
-              const playing = event.data === state?.PLAYING || event.data === state?.BUFFERING
+              const active = event.data === state?.PLAYING || event.data === state?.BUFFERING
+              const playing = active && wantRef.current === "play"
               playingRef.current = playing
               onPlaying(playing)
             },
@@ -144,7 +148,6 @@ export const InviteMusic = forwardRef<InviteMusicHandle, { videoId: string; onPl
 
       return () => {
         dead = true
-        window.clearTimeout(unmuteTimer.current)
         playerRef.current?.destroy()
         playerRef.current = null
       }
