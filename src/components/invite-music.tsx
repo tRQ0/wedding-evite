@@ -20,7 +20,6 @@ type PlayerCtor = new (
     height: number
     playerVars: Record<string, number | string>
     events: {
-      onReady: () => void
       onReady: (event: { target: Player }) => void
       onStateChange: (event: PlayerEvent) => void
       onError: (event: PlayerEvent) => void
